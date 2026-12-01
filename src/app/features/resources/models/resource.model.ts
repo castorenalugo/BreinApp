@@ -1,0 +1,33 @@
+export interface Resource {
+  id: number;
+  name: string;
+  createdAt: string;
+  sectionsCount: number;
+}
+
+export interface ResourceSection {
+  id: number;
+  name: string;
+  order: number;
+}
+
+export interface CreateSectionRequest {
+  name: string;
+  order: number;
+}
+
+export interface CreateResourceRequest {
+  name: string;
+  sections: CreateSectionRequest[];
+}
+
+export interface UpdateResourceRequest {
+  name: string;
+}
+
+export interface CreatedResource {
+  id: number;
+  name: string;
+  createdAt: string;
+  sections: ResourceSection[];
+}
