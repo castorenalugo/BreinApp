@@ -1,0 +1,242 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Resources</h1>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <span>＋</span> Add resource
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading">
+      Loading your library...
+    </div>
+  }
+
+  <!-- Resources -->
+  @if (!loading()) {
+    @if (resources().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>No resources found</h3>
+        <p>
+          Start building your library by adding your first book.
+        </p>
+        <button class="btn-primary" (click)="openCreateModal()">
+          Add your first resource
+        </button>
+      </div>
+    } @else {
+
+      <div class="resource-grid">
+
+        @for (resource of resources(); track resource.id) {
+
+          <article class="resource-card">
+
+            <div class="card-top">
+              <div class="book-icon">📖</div>
+
+              <button
+                class="icon-button"
+                title="Edit resource"
+                (click)="openEditModal(resource)">
+                ⋯
+              </button>
+            </div>
+
+            <div class="card-content">
+              <h3>{{ resource.name }}</h3>
+
+              <div class="resource-meta">
+                <span>
+                  <span class="meta-icon">☰</span>
+                  {{ resource.sectionsCount }}
+                  {{ resource.sectionsCount === 1 ? 'chapter' : 'chapters' }}
+                </span>
+
+                <span>
+                  Added {{ resource.createdAt | date:'mediumDate' }}
+                </span>
+              </div>
+            </div>
+
+           <div class="card-footer">
+            <button
+              class="view-button"
+              (click)="openResource(resource)">
+
+              View chapters
+              <span>→</span>
+
+            </button>
+          </div>
+
+          </article>
+
+        }
+
+      </div>
+    }
+
+  }
+
+</div>
+
+
+<!-- Create / Edit modal -->
+@if (modalOpen()) {
+
+  <div class="modal-overlay" (click)="closeModal()">
+
+    <div
+      class="modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <p>
+            {{
+              editingResource()
+                ? 'Update your book information.'
+                : 'Add a book and organize it into chapters.'
+            }}
+          </p>
+        </div>
+
+        <button class="close-button" (click)="closeModal()">
+          ×
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="saveResource()">
+
+        <div class="form-field">
+          <label for="resourceName">Book name</label>
+
+          <input
+            id="resourceName"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Atomic Habits"
+          />
+
+          @if (
+            form.controls.name.touched &&
+            form.controls.name.invalid
+          ) {
+            <small class="field-error">
+              Book name is required.
+            </small>
+          }
+        </div>
+
+        @if (!editingResource()) {
+
+          <div class="section-heading">
+            <div>
+              <label>Chapters</label>
+              <p>Add the chapters belonging to this book.</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="addSection()">
+              + Add chapter
+            </button>
+          </div>
+
+          <div formArrayName="sections" class="section-list">
+
+            @for (
+              section of sections.controls;
+              track $index;
+              let i = $index
+            ) {
+
+              <div class="chapter-form-row" [formGroupName]="i">
+
+                <span class="chapter-number">
+                  {{ i + 1 }}
+                </span>
+
+                <input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Chapter name"
+                />
+
+                <input
+                  type="number"
+                  formControlName="order"
+                  class="order-input"
+                  min="1"
+                  title="Chapter order"
+                />
+
+                <button
+                  type="button"
+                  class="remove-button"
+                  (click)="removeSection(i)"
+                  [disabled]="sections.length === 1"
+                  title="Remove chapter">
+                  ×
+                </button>
+
+              </div>
+
+                @if (
+                getSectionGroup(i).get('name')?.touched &&
+                getSectionGroup(i).get('name')?.invalid
+                ) {
+                <small class="field-error">
+                    Chapter name is required.
+                </small>
+                }
+
+            }
+
+          </div>
+
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="saving()">
+
+            {{
+              saving()
+                ? 'Saving...'
+                : editingResource()
+                  ? 'Save changes'
+                  : 'Create resource'
+            }}
+
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}

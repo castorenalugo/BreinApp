@@ -31,3 +31,39 @@ export interface CreatedResource {
   createdAt: string;
   sections: ResourceSection[];
 }
+
+
+export interface Section {
+  id: number;
+  name: string;
+  order: number;
+  resourceId: number;
+  questionsCount: number;
+}
+
+export interface CreateSectionRequest {
+  name: string;
+  order: number;
+}
+
+export interface UpdateSectionRequest {
+  name: string;
+  order: number;
+}
+
+export interface EnrollSectionRequest {
+  user: string;
+  sectionId: number;
+}
+
+export interface EnrollmentResult {
+  id: number;
+  user: string;
+  section: {
+    id: number;
+    name: string;
+    order: number;
+    resourceId: number;
+  };
+  questionsEnrolled: number;
+}

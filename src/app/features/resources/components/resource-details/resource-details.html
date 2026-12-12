@@ -1,0 +1,318 @@
+<div class="page">
+
+  <!-- User identity -->
+<section class="user-section">
+
+  <div class="user-section-info">
+    <div class="user-avatar">👤</div>
+
+    <div>
+      <label for="username">Learning as</label>
+      <p>Enter your username to enroll in chapters.</p>
+    </div>
+  </div>
+
+  <input
+    id="username"
+    type="text"
+    placeholder="Your username"
+    [value]="username()"
+    (input)="setUsername($any($event.target).value)"
+    maxlength="100"
+  />
+
+</section>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <button (click)="goBack()">Resources</button>
+    <span>/</span>
+    <span>{{ resource()?.name || 'Loading...' }}</span>
+  </div>
+
+  <!-- Header -->
+  <header class="page-header">
+    @if (enrollmentMessage()) {
+      <div class="enrollment-success">
+        <span>✓</span>
+        {{ enrollmentMessage() }}
+      </div>
+    }
+
+    @if (enrollmentError()) {
+      <div class="enrollment-error">
+        {{ enrollmentError() }}
+      </div>
+    }
+
+    <div class="header-content">
+      <div class="eyebrow">YOUR LIBRARY</div>
+
+      <h1>{{ resource()?.name || 'Loading resource...' }}</h1>
+
+      <p class="subtitle">
+        Manage the chapters of this book.
+      </p>
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="openCreateModal()"
+      [disabled]="loading() || !resource()">
+
+      + Add chapter
+
+    </button>
+
+  </header>
+
+  <!-- Statistics -->
+  <section class="stats">
+
+    <div class="stat-card">
+      <div class="stat-icon">📖</div>
+      <div>
+        <div class="stat-value">{{ sections().length }}</div>
+        <div class="stat-label">Chapters</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">❓</div>
+      <div>
+        <div class="stat-value">{{ totalQuestions() }}</div>
+        <div class="stat-label">Questions</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Chapters -->
+  <section class="chapters-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Chapters</h2>
+        <p>Organize your learning material.</p>
+      </div>
+
+      <span class="chapter-count">
+        {{ sections().length }} total
+      </span>
+    </div>
+
+    @if (loading()) {
+
+      <div class="loading">
+        Loading chapters...
+      </div>
+
+    } @else if (sections().length === 0) {
+
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+
+        <h3>No chapters yet</h3>
+
+        <p>
+          Start organizing your book by adding its first chapter.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="openCreateModal()">
+
+          Add first chapter
+
+        </button>
+      </div>
+
+    } @else {
+
+      <div class="chapter-list">
+
+        @for (
+          section of sections();
+          track section.id;
+          let i = $index
+        ) {
+
+          <article class="chapter-card">
+
+  <div class="chapter-order">
+    {{ section.order | number:'2.0-0' }}
+  </div>
+
+  <div class="chapter-info">
+    <h3>{{ section.name }}</h3>
+
+    <span>
+      {{ section.questionsCount }}
+      {{
+        section.questionsCount === 1
+          ? 'question'
+          : 'questions'
+      }}
+    </span>
+  </div>
+
+  <div class="order-actions">
+
+    <button
+      class="icon-button"
+      title="Move up"
+      [disabled]="i === 0 || saving()"
+      (click)="moveSection(section, -1)">
+      ↑
+    </button>
+
+    <button
+      class="icon-button"
+      title="Move down"
+      [disabled]="i === sections().length - 1 || saving()"
+      (click)="moveSection(section, 1)">
+      ↓
+    </button>
+
+  </div>
+
+  <button
+    class="edit-button"
+    (click)="openEditModal(section)">
+    Edit
+  </button>
+
+  <button
+    class="enroll-button"
+    [class.enrolled]="isEnrolled(section.id)"
+    [disabled]="
+      !username().trim() ||
+      isEnrolling(section.id) ||
+      isEnrolled(section.id)
+    "
+    (click)="enroll(section)">
+
+    @if (isEnrolling(section.id)) {
+      Enrolling...
+    } @else if (isEnrolled(section.id)) {
+      ✓ Enrolled
+    } @else {
+      Enroll →
+    }
+
+  </button>
+
+</article>
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>
+
+
+<!-- Create / Edit Chapter Modal -->
+@if (modalOpen()) {
+
+  <div class="modal-overlay" (click)="closeModal()">
+
+    <div
+      class="modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+          <div class="eyebrow">
+            {{ editingSection() ? 'EDIT CHAPTER' : 'NEW CHAPTER' }}
+          </div>
+
+          <h2>
+            {{ editingSection() ? 'Edit chapter' : 'Add a chapter' }}
+          </h2>
+
+          <p>
+            {{ resource()?.name }}
+          </p>
+        </div>
+
+        <button
+          class="close-button"
+          (click)="closeModal()">
+
+          ×
+
+        </button>
+
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="saveSection()">
+
+        <div class="form-field">
+
+          <label for="sectionName">Chapter name</label>
+
+          <input
+            id="sectionName"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Introduction"
+            autofocus
+          />
+
+          @if (
+            form.controls.name.touched &&
+            form.controls.name.invalid
+          ) {
+            <small class="field-error">
+              Chapter name is required.
+            </small>
+          }
+
+        </div>
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeModal()">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="saving()">
+
+            {{
+              saving()
+                ? 'Saving...'
+                : editingSection()
+                  ? 'Save changes'
+                  : 'Create chapter'
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}
