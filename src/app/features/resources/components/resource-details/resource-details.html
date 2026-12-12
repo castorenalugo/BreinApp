@@ -1,28 +1,5 @@
 <div class="page">
 
-  <!-- User identity -->
-<section class="user-section">
-
-  <div class="user-section-info">
-    <div class="user-avatar">👤</div>
-
-    <div>
-      <label for="username">Learning as</label>
-      <p>Enter your username to enroll in chapters.</p>
-    </div>
-  </div>
-
-  <input
-    id="username"
-    type="text"
-    placeholder="Your username"
-    [value]="username()"
-    (input)="setUsername($any($event.target).value)"
-    maxlength="100"
-  />
-
-</section>
-
   <!-- Breadcrumb -->
   <div class="breadcrumb">
     <button (click)="goBack()">Resources</button>
@@ -46,7 +23,6 @@
     }
 
     <div class="header-content">
-      <div class="eyebrow">YOUR LIBRARY</div>
 
       <h1>{{ resource()?.name || 'Loading resource...' }}</h1>
 

@@ -56,7 +56,7 @@ export class ResourceDetailsComponent implements OnInit {
 
   private enrollmentService = inject(EnrollmentService);
 
-  username = signal('');
+  username = signal('centos');
 
   enrollingSections = signal<Set<number>>(new Set());
 
