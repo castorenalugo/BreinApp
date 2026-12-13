@@ -1,0 +1,148 @@
+
+<div class="page">
+
+  <div class="breadcrumb">
+    <span>Resources</span>
+    <span>/</span>
+    <span>Review</span>
+  </div>
+
+  <header class="page-header">
+    <div>
+      <div class="eyebrow">SPACED REPETITION</div>
+      <h1>Daily review</h1>
+      <p class="subtitle">
+        Test your knowledge and reinforce what you've learned.
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+
+    <div class="loading">
+      Loading your questions...
+    </div>
+
+  } @else if (currentQuiz(); as quiz) {
+
+    <div class="quiz-container">
+
+      <div class="quiz-meta">
+        <div>
+          <span class="meta-label">RESOURCE</span>
+          <strong>{{ quiz.resourceName }}</strong>
+        </div>
+
+        <div>
+          <span class="meta-label">CHAPTER</span>
+          <strong>{{ quiz.sectionName }}</strong>
+        </div>
+      </div>
+
+      <article class="question-card">
+
+        <div class="question-top">
+          <span class="question-label">YOUR QUESTION</span>
+
+          <span class="level-badge">
+            Level {{ quiz.level + 1 }}
+          </span>
+        </div>
+
+        <div class="question-content">
+          <h2>{{ quiz.text }}</h2>
+        </div>
+
+        @if (showAnswer()) {
+
+          <div class="answer-container">
+            <div class="answer-heading">
+              <span>✓</span>
+              Correct answer
+            </div>
+
+            <p>{{ quiz.answer }}</p>
+          </div>
+
+        }
+
+        <div class="quiz-actions">
+
+          <button
+            class="btn-answer"
+            (click)="showCorrectAnswer()"
+            [disabled]="showAnswer() || grading()">
+
+            Show answer
+          </button>
+
+          <div class="grade-actions">
+
+            <button
+              class="btn-incorrect"
+              (click)="gradeQuiz(false)"
+              [disabled]="grading()">
+
+              ✕ Incorrect
+
+            </button>
+
+            <button
+              class="btn-correct"
+              (click)="gradeQuiz(true)"
+              [disabled]="grading()">
+
+              ✓ Correct
+
+            </button>
+
+          </div>
+
+        </div>
+
+        @if (grading()) {
+          <div class="grading-message">
+            Saving your answer...
+          </div>
+        }
+
+      </article>
+
+      <p class="review-hint">
+        Take your time. Think about the answer before revealing it.
+      </p>
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">🎉</div>
+
+      <h3>You're all caught up!</h3>
+
+      <p>
+        You have no questions due for review right now.
+        Come back later to continue learning.
+      </p>
+
+      <button
+        class="btn-primary"
+        (click)="loadDueQuiz()">
+
+        Check again
+
+      </button>
+
+    </div>
+
+  }
+
+</div>

@@ -21,7 +21,7 @@ export class SectionService {
 
   getAll(resourceId: number): Observable<Section[]> {
     return this.http.get<Section[]>(
-      `${this.baseUrl}/resources/${resourceId}/sections`
+      `${this.baseUrl}/resources/${resourceId}/sections?user=centos2`
     );
   }
 

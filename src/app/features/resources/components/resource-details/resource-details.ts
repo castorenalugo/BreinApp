@@ -2,8 +2,7 @@ import {
   Component,
   OnInit,
   inject,
-  signal,
-  computed
+  signal
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -14,8 +13,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-
-import { forkJoin } from 'rxjs';
 
 import { SectionService } from '../../services/section.service';
 import { ResourceService } from '../../services/resource.service';
@@ -56,31 +53,13 @@ export class ResourceDetailsComponent implements OnInit {
 
   private enrollmentService = inject(EnrollmentService);
 
-  username = signal('centos');
-
-  enrollingSections = signal<Set<number>>(new Set());
-
-  enrollmentMessage = signal('');
   enrollmentError = signal('');
-
-  enrolledSections = signal<Set<number>>(new Set());
-
-  totalQuestions = computed(() =>
-    this.sections().reduce(
-      (total, section) => total + section.questionsCount,
-      0
-    )
-  );
 
   form = this.fb.nonNullable.group({
     name: ['', Validators.required]
   });
 
   ngOnInit(): void {
-    this.username.set(
-      localStorage.getItem('breinapp.username') ?? ''
-    );
-
     this.resourceId = Number(this.route.snapshot.paramMap.get('id'));
 
     if (!Number.isInteger(this.resourceId) || this.resourceId <= 0) {
@@ -210,141 +189,33 @@ export class ResourceDetailsComponent implements OnInit {
     });
   }
 
-  moveSection(section: Section, direction: -1 | 1): void {
-    const current = this.sections();
-    const index = current.findIndex(s => s.id === section.id);
-    const targetIndex = index + direction;
-
-    if (index < 0 || targetIndex < 0 || targetIndex >= current.length) {
-      return;
-    }
-
-    const target = current[targetIndex];
-
-    this.saving.set(true);
-
-    forkJoin([
-      this.sectionService.update(section.id, {
-        name: section.name,
-        order: target.order
-      }),
-      this.sectionService.update(target.id, {
-        name: target.name,
-        order: section.order
-      })
-    ]).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.loadSections();
-      },
-      error: () => {
-        this.saving.set(false);
-        this.error.set('Unable to reorder chapters.');
-      }
-    });
-  }
-
   goBack(): void {
     this.router.navigate(['/resources']);
   }
 
-  setUsername(value: string): void {
-  this.username.set(value);
 
-  localStorage.setItem(
-    'breinapp.username',
-    value
-  );
+  enroll(section: Section): void {
+    const request: EnrollSectionRequest = {
+      user: "centos2",
+      sectionId: section.id
+    };
 
-  this.enrollmentMessage.set('');
-  this.enrollmentError.set('');
-}
-
-isEnrolling(sectionId: number): boolean {
-  return this.enrollingSections().has(sectionId);
-}
-
-isEnrolled(sectionId: number): boolean {
-  return this.enrolledSections().has(sectionId);
-}
-
-enroll(section: Section): void {
-  const user = this.username().trim();
-
-  if (!user) {
-    this.enrollmentError.set('Please enter your username first.');
-    this.enrollmentMessage.set('');
-    return;
-  }
-
-  if (this.isEnrolled(section.id) || this.isEnrolling(section.id)) {
-    return;
-  }
-
-  this.enrollmentError.set('');
-  this.enrollmentMessage.set('');
-
-  this.enrollingSections.update(current => {
-    const updated = new Set(current);
-    updated.add(section.id);
-    return updated;
-  });
-
-  const request: EnrollSectionRequest = {
-    user,
-    sectionId: section.id
-  };
-
-  this.enrollmentService.enroll(request).subscribe({
-    next: result => {
-      this.enrollingSections.update(current => {
-        const updated = new Set(current);
-        updated.delete(section.id);
-        return updated;
-      });
-
-      this.enrolledSections.update(current => {
-        const updated = new Set(current);
-        updated.add(section.id);
-        return updated;
-      });
-
-      this.enrollmentMessage.set(
-        `Successfully enrolled in "${result.section.name}". ${result.questionsEnrolled} questions added to your learning queue.`
-      );
-    },
-
-    error: (error: HttpErrorResponse) => {
-      this.enrollingSections.update(current => {
-        const updated = new Set(current);
-        updated.delete(section.id);
-        return updated;
-      });
-
-      if (error.status === 409) {
-        this.enrolledSections.update(current => {
-          const updated = new Set(current);
-          updated.add(section.id);
-          return updated;
-        });
-
-        this.enrollmentMessage.set(
-          `You are already enrolled in "${section.name}".`
+    this.enrollmentService.enroll(request).subscribe({
+      next: result => {
+        this.sections.update(sections =>
+          sections.map(s =>
+            s.id === section.id
+              ? { ...s, isEnrolled: true }
+              : s
+          )
         );
-        return;
-      }
+      },
 
-      if (error.status === 404) {
+      error: (error: HttpErrorResponse) => {
         this.enrollmentError.set(
-          'This chapter could not be found.'
+          'Unable to enroll. Please try again.'
         );
-        return;
       }
-
-      this.enrollmentError.set(
-        'Unable to enroll. Please try again.'
-      );
-    }
-  });
-}
+    });
+  }
 }

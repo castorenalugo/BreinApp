@@ -39,6 +39,7 @@ export interface Section {
   order: number;
   resourceId: number;
   questionsCount: number;
+  isEnrolled: boolean;
 }
 
 export interface CreateSectionRequest {

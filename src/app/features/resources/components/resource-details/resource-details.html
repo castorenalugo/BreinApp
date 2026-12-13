@@ -7,15 +7,7 @@
     <span>{{ resource()?.name || 'Loading...' }}</span>
   </div>
 
-  <!-- Header -->
   <header class="page-header">
-    @if (enrollmentMessage()) {
-      <div class="enrollment-success">
-        <span>✓</span>
-        {{ enrollmentMessage() }}
-      </div>
-    }
-
     @if (enrollmentError()) {
       <div class="enrollment-error">
         {{ enrollmentError() }}
@@ -23,12 +15,7 @@
     }
 
     <div class="header-content">
-
       <h1>{{ resource()?.name || 'Loading resource...' }}</h1>
-
-      <p class="subtitle">
-        Manage the chapters of this book.
-      </p>
     </div>
 
     <button
@@ -42,28 +29,7 @@
 
   </header>
 
-  <!-- Statistics -->
-  <section class="stats">
 
-    <div class="stat-card">
-      <div class="stat-icon">📖</div>
-      <div>
-        <div class="stat-value">{{ sections().length }}</div>
-        <div class="stat-label">Chapters</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">❓</div>
-      <div>
-        <div class="stat-value">{{ totalQuestions() }}</div>
-        <div class="stat-label">Questions</div>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- Error -->
   @if (error()) {
     <div class="error-message">
       {{ error() }}
@@ -119,73 +85,46 @@
           track section.id;
           let i = $index
         ) {
+              <article class="chapter-card">
 
-          <article class="chapter-card">
+                <div class="chapter-order">
+                  {{ section.order | number:'2.0-0' }}
+                </div>
 
-  <div class="chapter-order">
-    {{ section.order | number:'2.0-0' }}
-  </div>
+                <div class="chapter-info">
+                  <h3>{{ section.name }}</h3>
 
-  <div class="chapter-info">
-    <h3>{{ section.name }}</h3>
+                  <span>
+                    {{ section.questionsCount }}
+                    {{
+                      section.questionsCount === 1
+                        ? 'question'
+                        : 'questions'
+                    }}
+                  </span>
+                </div>
 
-    <span>
-      {{ section.questionsCount }}
-      {{
-        section.questionsCount === 1
-          ? 'question'
-          : 'questions'
-      }}
-    </span>
-  </div>
+                <button
+                  class="edit-button"
+                  (click)="openEditModal(section)">
+                  Edit
+                </button>
 
-  <div class="order-actions">
+                <button
+                  class="enroll-button"
+                  [class.enrolled]="section.isEnrolled"
+                  [disabled]="section.isEnrolled"
+                  (click)="enroll(section)">
 
-    <button
-      class="icon-button"
-      title="Move up"
-      [disabled]="i === 0 || saving()"
-      (click)="moveSection(section, -1)">
-      ↑
-    </button>
+                  @if (section.isEnrolled) {
+                    ✓ Enrolled
+                  } @else {
+                    Enroll →
+                  }
 
-    <button
-      class="icon-button"
-      title="Move down"
-      [disabled]="i === sections().length - 1 || saving()"
-      (click)="moveSection(section, 1)">
-      ↓
-    </button>
+                </button>
 
-  </div>
-
-  <button
-    class="edit-button"
-    (click)="openEditModal(section)">
-    Edit
-  </button>
-
-  <button
-    class="enroll-button"
-    [class.enrolled]="isEnrolled(section.id)"
-    [disabled]="
-      !username().trim() ||
-      isEnrolling(section.id) ||
-      isEnrolled(section.id)
-    "
-    (click)="enroll(section)">
-
-    @if (isEnrolling(section.id)) {
-      Enrolling...
-    } @else if (isEnrolled(section.id)) {
-      ✓ Enrolled
-    } @else {
-      Enroll →
-    }
-
-  </button>
-
-</article>
+            </article>
         }
 
       </div>
