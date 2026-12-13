@@ -483,6 +483,21 @@ h1 {
   color: #bb3434;
 }
 
+.questions-button {
+  border: 1px solid #e5e3fa;
+  background: #f5f4ff;
+  color: #6258d9;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.questions-button:hover {
+  background: #eae8ff;
+}
+
 /* Responsive */
 
 @media (max-width: 700px) {

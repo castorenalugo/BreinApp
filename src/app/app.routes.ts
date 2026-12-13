@@ -23,5 +23,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/quiz/components/quiz/quiz')
         .then(m => m.QuizComponent)
-  }
+  },
+  {
+  path: 'sections/:sectionId/questions',
+  loadComponent: () =>
+    import('./features/resources/components/resource-questions/resource-questions')
+      .then(m => m.ResourceQuestionsComponent)
+}
 ];

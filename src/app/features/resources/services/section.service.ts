@@ -7,7 +7,8 @@ import { environment } from '../../../../environments/environment';
 import {
   Section,
   CreateSectionRequest,
-  UpdateSectionRequest
+  UpdateSectionRequest,
+  Question
 } from '../models/resource.model';
 
 @Injectable({
@@ -22,6 +23,12 @@ export class SectionService {
   getAll(resourceId: number): Observable<Section[]> {
     return this.http.get<Section[]>(
       `${this.baseUrl}/resources/${resourceId}/sections?user=centos2`
+    );
+  }
+
+  getQuestions(sectionId: number): Observable<Question[]> {
+    return this.http.get<Question[]>(
+      `${this.baseUrl}/sections/${sectionId}/questions`
     );
   }
 

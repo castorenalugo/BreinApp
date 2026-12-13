@@ -218,4 +218,8 @@ export class ResourceDetailsComponent implements OnInit {
       }
     });
   }
+
+  openQuestions(sectionId: number): void {
+  this.router.navigate(['/sections', sectionId, 'questions']);
+}
 }

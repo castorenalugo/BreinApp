@@ -1,0 +1,263 @@
+
+<div class="page">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <span>Resources</span>
+    <span>/</span>
+    <span>Questions</span>
+  </div>
+
+  <!-- Header -->
+  <header class="page-header">
+
+    <div>
+      <div class="eyebrow">LEARNING MATERIAL</div>
+
+      <h1>Questions</h1>
+
+      <p class="subtitle">
+        Manage the questions and answers in this chapter.
+      </p>
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="openCreateModal()">
+
+      + Add question
+
+    </button>
+
+  </header>
+
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Questions -->
+  <section class="questions-section">
+
+    <div class="section-header">
+
+      <div>
+        <h2>All questions</h2>
+
+        <p>
+          Manage the content used in your learning sessions.
+        </p>
+      </div>
+
+      <span class="question-count">
+        {{ questions().length }} total
+      </span>
+
+    </div>
+
+    @if (loading()) {
+
+      <div class="loading">
+        Loading questions...
+      </div>
+
+    } @else if (questions().length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">❓</div>
+
+        <h3>No questions yet</h3>
+
+        <p>
+          Start building your learning material by adding your first question.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="openCreateModal()">
+
+          Add first question
+
+        </button>
+
+      </div>
+
+    } @else {
+
+      <div class="question-list">
+
+        @for (question of questions(); track question.id; let i = $index) {
+
+          <article class="question-card">
+
+            <div class="question-order">
+              {{ i + 1 | number:'2.0-0' }}
+            </div>
+
+            <div class="question-info">
+
+              <h3>{{ question.text }}</h3>
+
+              <div class="answer-preview">
+                <span>Answer:</span>
+                {{ question.answer }}
+              </div>
+
+            </div>
+
+            <button
+              class="edit-button"
+              (click)="openEditModal(question)">
+
+              Edit
+
+            </button>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>
+
+
+<!-- Create / Edit Modal -->
+@if (modalOpen()) {
+
+  <div
+    class="modal-overlay"
+    (click)="closeModal()">
+
+    <div
+      class="modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+
+          <div class="eyebrow">
+            {{ editingQuestion() ? 'EDIT QUESTION' : 'NEW QUESTION' }}
+          </div>
+
+          <h2>
+            {{ editingQuestion() ? 'Edit question' : 'Add a question' }}
+          </h2>
+
+          <p>
+            Add the question and its correct answer.
+          </p>
+
+        </div>
+
+        <button
+          class="close-button"
+          (click)="closeModal()">
+
+          ×
+
+        </button>
+
+      </div>
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="saveQuestion()">
+
+        <!-- Question -->
+        <div class="form-field">
+
+          <label for="questionText">
+            Question
+          </label>
+
+          <textarea
+            id="questionText"
+            formControlName="text"
+            placeholder="Write your question..."
+            rows="4">
+          </textarea>
+
+          @if (
+            form.controls.text.touched &&
+            form.controls.text.invalid
+          ) {
+
+            <small class="field-error">
+              Question is required.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Answer -->
+        <div class="form-field">
+
+          <label for="questionAnswer">
+            Correct answer
+          </label>
+
+          <textarea
+            id="questionAnswer"
+            formControlName="answer"
+            placeholder="Write the correct answer..."
+            rows="4">
+          </textarea>
+
+          @if (
+            form.controls.answer.touched &&
+            form.controls.answer.invalid
+          ) {
+
+            <small class="field-error">
+              Answer is required.
+            </small>
+
+          }
+
+        </div>
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeModal()">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="saving()">
+
+            {{
+              saving()
+                ? 'Saving...'
+                : editingQuestion()
+                  ? 'Save changes'
+                  : 'Create question'
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}

@@ -1,0 +1,171 @@
+
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { SectionService } from '../../services/section.service';
+import { CreateQuestionRequest, UpdateQuestionRequest } from '../../models/resource.model';
+import { QuestionService } from '../../services/question.service';
+
+interface Question {
+  id: number;
+  text: string;
+  answer: string;
+}
+
+@Component({
+  selector: 'app-resource-questions',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './resource-questions.html',
+  styleUrl: './resource-questions.css'
+})
+export class ResourceQuestionsComponent implements OnInit {
+
+  private sectionService = inject(SectionService);
+  private questionService = inject(QuestionService);
+  private fb = inject(FormBuilder);
+
+  // Section ID passed by the parent component
+  sectionId = signal<number>(0);
+
+  questions = signal<Question[]>([]);
+
+  loading = signal(false);
+  saving = signal(false);
+
+  error = signal<string | null>(null);
+
+  modalOpen = signal(false);
+  editingQuestion = signal<Question | null>(null);
+
+  form = this.fb.group({
+    text: ['', Validators.required],
+    answer: ['', Validators.required]
+  });
+
+  private route = inject(ActivatedRoute);
+
+  ngOnInit(): void {
+    const sectionId = Number(
+      this.route.snapshot.paramMap.get('sectionId')
+    );
+
+    if (!Number.isInteger(sectionId) || sectionId <= 0) {
+      this.error.set('Invalid section ID.');
+      return;
+    }
+
+    this.sectionId.set(sectionId);
+    this.loadQuestions();
+  }
+
+  loadQuestions(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.sectionService.getQuestions(this.sectionId()).subscribe({
+      next: questions => {
+        this.questions.set(questions);
+        this.loading.set(false);
+      },
+      error: err => {
+        console.error(err);
+        this.error.set('Unable to load questions.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  openCreateModal(): void {
+    this.editingQuestion.set(null);
+
+    this.form.reset({
+      text: '',
+      answer: ''
+    });
+
+    this.modalOpen.set(true);
+  }
+
+  openEditModal(question: Question): void {
+    this.editingQuestion.set(question);
+
+    this.form.reset({
+      text: question.text,
+      answer: question.answer
+    });
+
+    this.modalOpen.set(true);
+  }
+
+  closeModal(): void {
+    if (this.saving()) return;
+
+    this.modalOpen.set(false);
+    this.editingQuestion.set(null);
+  }
+
+  saveQuestion(): void {
+    if (this.form.invalid || this.saving()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const question = this.editingQuestion();
+
+    const text = this.form.controls.text.value!;
+    const answer = this.form.controls.answer.value!;
+
+    this.saving.set(true);
+    this.error.set(null);
+
+    if (question) {
+      var request : UpdateQuestionRequest = {
+        text: text,
+        answer: answer
+      };
+      // Update existing question
+      this.questionService.update(question.id, request).subscribe({
+        next: () => this.saveSuccess(),
+        error: err => this.saveError(err)
+      });
+
+    } else {
+      var request : CreateQuestionRequest = {
+        text: text,
+        answer: answer
+      };
+      // Create new question
+      this.questionService.create(request).subscribe({
+        next: () => this.saveSuccess(),
+        error: err => this.saveError(err)
+      });
+
+    }
+  }
+
+  private saveSuccess(): void {
+    this.saving.set(false);
+    this.modalOpen.set(false);
+    this.editingQuestion.set(null);
+    this.loadQuestions();
+  }
+
+  private saveError(err: any): void {
+    console.error(err);
+
+    this.error.set(
+      err.error?.title ||
+      err.error ||
+      'Unable to save the question. Please try again.'
+    );
+
+    this.saving.set(false);
+  }
+
+}

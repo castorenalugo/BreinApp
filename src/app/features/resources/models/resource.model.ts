@@ -68,3 +68,21 @@ export interface EnrollmentResult {
   };
   questionsEnrolled: number;
 }
+
+
+export interface Question {
+  id: number;
+  text: string;
+  answer: string;
+}
+
+
+export interface CreateQuestionRequest {
+  text: string;
+  answer: string;
+}
+
+export interface UpdateQuestionRequest {
+  text: string;
+  answer: string;
+}
