@@ -78,6 +78,7 @@ export interface Question {
 
 
 export interface CreateQuestionRequest {
+  sectionId: number;
   text: string;
   answer: string;
 }

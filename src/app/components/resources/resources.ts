@@ -13,7 +13,7 @@ import { ResourceService } from '../../services/resource.service';
 import {
   Resource,
   CreateResourceRequest
-} from '../../models/resource.model';
+} from '../../services/resource.model';
 
 @Component({
   selector: 'app-resources',

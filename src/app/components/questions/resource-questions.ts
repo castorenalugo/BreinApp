@@ -8,7 +8,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SectionService } from '../../services/section.service';
-import { CreateQuestionRequest, UpdateQuestionRequest } from '../../models/resource.model';
+import { CreateQuestionRequest, UpdateQuestionRequest } from '../../services/resource.model';
 import { QuestionService } from '../../services/question.service';
 
 interface Question {
@@ -125,23 +125,24 @@ export class ResourceQuestionsComponent implements OnInit {
     this.error.set(null);
 
     if (question) {
-      var request : UpdateQuestionRequest = {
+      var updateReq : UpdateQuestionRequest = {
         text: text,
         answer: answer
       };
       // Update existing question
-      this.questionService.update(question.id, request).subscribe({
+      this.questionService.update(question.id, updateReq).subscribe({
         next: () => this.saveSuccess(),
         error: err => this.saveError(err)
       });
 
     } else {
-      var request : CreateQuestionRequest = {
+      var createReq : CreateQuestionRequest = {
+        sectionId: this.sectionId(),
         text: text,
         answer: answer
       };
       // Create new question
-      this.questionService.create(request).subscribe({
+      this.questionService.create(createReq).subscribe({
         next: () => this.saveSuccess(),
         error: err => this.saveError(err)
       });

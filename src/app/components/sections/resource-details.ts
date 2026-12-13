@@ -17,10 +17,10 @@ import {
 import { SectionService } from '../../services/section.service';
 import { ResourceService } from '../../services/resource.service';
 
-import { Resource, Section } from '../../models/resource.model';
+import { Resource, Section } from '../../services/resource.model';
 
 import { EnrollmentService } from '../../services/enrollment.service';
-import { EnrollSectionRequest } from '../../models/resource.model';
+import { EnrollSectionRequest } from '../../services/resource.model';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
