@@ -27,7 +27,7 @@ export const routes: Routes = [
   {
   path: 'sections/:sectionId/questions',
   loadComponent: () =>
-    import('./components/questions/resource-questions')
-      .then(m => m.ResourceQuestionsComponent)
+    import('./components/questions/questions')
+      .then(m => m.QuestionsComponent)
 }
 ];

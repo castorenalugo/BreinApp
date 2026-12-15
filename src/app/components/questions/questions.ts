@@ -21,10 +21,10 @@ interface Question {
   selector: 'app-resource-questions',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './resource-questions.html',
-  styleUrl: './resource-questions.css'
+  templateUrl: './questions.html',
+  styleUrl: './questions.css'
 })
-export class ResourceQuestionsComponent implements OnInit {
+export class QuestionsComponent implements OnInit {
 
   private sectionService = inject(SectionService);
   private questionService = inject(QuestionService);

@@ -178,6 +178,8 @@ h1 {
 .chapter-card:hover {
   border-color: #d5d1fa;
   box-shadow: 0 4px 15px rgba(30, 35, 60, .04);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .chapter-order {

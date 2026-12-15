@@ -85,7 +85,7 @@
           track section.id;
           let i = $index
         ) {
-              <article class="chapter-card">
+              <article class="chapter-card" (click)="openQuestions(section.id)">
 
                 <div class="chapter-order">
                   {{ section.order | number:'2.0-0' }}
@@ -105,13 +105,8 @@
                 </div>
 
                 <button
-                  class="questions-button"
-                  (click)="openQuestions(section.id)">
-                  Questions →
-                </button>
-
-                <button
                   class="edit-button"
+                  $event.stopPropagation();
                   (click)="openEditModal(section)">
                   Edit
                 </button>
