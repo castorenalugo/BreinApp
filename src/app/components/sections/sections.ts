@@ -24,13 +24,13 @@ import { EnrollSectionRequest } from '../../services/resource.model';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  selector: 'app-resource-details',
+  selector: 'app-sections',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './resource-details.html',
-  styleUrl: './resource-details.css'
+  templateUrl: './sections.html',
+  styleUrl: './sections.css'
 })
-export class ResourceDetailsComponent implements OnInit {
+export class SectionsComponent implements OnInit {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);

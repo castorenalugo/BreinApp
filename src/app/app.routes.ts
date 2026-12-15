@@ -15,8 +15,8 @@ export const routes: Routes = [
   {
     path: 'resources/:id',
     loadComponent: () =>
-      import('./components/sections/resource-details')
-        .then(m => m.ResourceDetailsComponent)
+      import('./components/sections/sections')
+        .then(m => m.SectionsComponent)
   },
   {
     path: 'quiz',

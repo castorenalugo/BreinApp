@@ -6,7 +6,7 @@
 .page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px;
+  padding: 48px 40px;
 }
 
 button {
@@ -61,16 +61,16 @@ button:disabled {
 }
 
 h1 {
-  margin: 0;
   font-size: 32px;
   font-weight: 750;
   letter-spacing: -1px;
+  margin: 0;
 }
 
 .subtitle {
-  margin-top: 8px;
   color: #858b99;
   font-size: 14px;
+  margin-top: 8px;
 }
 
 .btn-primary {
