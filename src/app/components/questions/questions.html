@@ -3,22 +3,18 @@
 
   <!-- Breadcrumb -->
   <div class="breadcrumb">
-    <span>Resources</span>
+    <button (click)="router.navigate(['/resources'])">Resources</button>
     <span>/</span>
-    <span>Questions</span>
+    <button (click)="router.navigate(['/resources', resourceId()])">{{ resourceName() }}</button>
+    <span>/</span>
+    <span>{{ sectionName() }}</span>
   </div>
 
   <!-- Header -->
   <header class="page-header">
 
     <div>
-      <div class="eyebrow">LEARNING MATERIAL</div>
-
-      <h1>Questions</h1>
-
-      <p class="subtitle">
-        Manage the questions and answers in this chapter.
-      </p>
+      <h1>{{ sectionName() }}</h1>
     </div>
 
     <button
@@ -45,10 +41,6 @@
 
       <div>
         <h2>All questions</h2>
-
-        <p>
-          Manage the content used in your learning sessions.
-        </p>
       </div>
 
       <span class="question-count">

@@ -105,13 +105,6 @@
                 </div>
 
                 <button
-                  class="edit-button"
-                  $event.stopPropagation();
-                  (click)="openEditModal(section)">
-                  Edit
-                </button>
-
-                <button
                   class="enroll-button"
                   [class.enrolled]="section.isEnrolled"
                   [disabled]="section.isEnrolled"
@@ -123,6 +116,13 @@
                     Enroll →
                   }
 
+                </button>
+
+                <button
+                  class="edit-button"
+                  $event.stopPropagation();
+                  (click)="openEditModal(section)">
+                  Edit
                 </button>
 
             </article>

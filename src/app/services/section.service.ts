@@ -8,7 +8,8 @@ import {
   Section,
   CreateSectionRequest,
   UpdateSectionRequest,
-  Question
+  Question,
+  SectionByIdResponse
 } from './resource.model';
 
 @Injectable({
@@ -23,6 +24,12 @@ export class SectionService {
   getAll(resourceId: number): Observable<Section[]> {
     return this.http.get<Section[]>(
       `${this.baseUrl}/resources/${resourceId}/sections?user=centos2`
+    );
+  }
+
+  getById(sectionId: number): Observable<SectionByIdResponse> {
+    return this.http.get<SectionByIdResponse>(
+      `${this.baseUrl}/sections/${sectionId}`
     );
   }
 

@@ -6,10 +6,11 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SectionService } from '../../services/section.service';
 import { CreateQuestionRequest, UpdateQuestionRequest } from '../../services/resource.model';
 import { QuestionService } from '../../services/question.service';
+import { ResourceService } from '../../services/resource.service';
 
 interface Question {
   id: number;
@@ -28,10 +29,19 @@ export class QuestionsComponent implements OnInit {
 
   private sectionService = inject(SectionService);
   private questionService = inject(QuestionService);
+  private resourceService = inject(ResourceService);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   // Section ID passed by the parent component
   sectionId = signal<number>(0);
+  
+  // Resource and section names for breadcrumb
+  resourceName = signal<string>('');
+  sectionName = signal<string>('');
+
+  // Resource ID for navigation
+  resourceId = signal<number>(0);
 
   questions = signal<Question[]>([]);
 
@@ -61,6 +71,9 @@ export class QuestionsComponent implements OnInit {
     }
 
     this.sectionId.set(sectionId);
+    
+    // Load resource and section names for breadcrumb
+    this.loadBreadcrumbs(sectionId);
     this.loadQuestions();
   }
 
@@ -77,6 +90,20 @@ export class QuestionsComponent implements OnInit {
         console.error(err);
         this.error.set('Unable to load questions.');
         this.loading.set(false);
+      }
+    });
+  }
+
+  loadBreadcrumbs(sectionId: number): void {
+    // Get section details to populate breadcrumb
+    this.sectionService.getById(sectionId).subscribe({
+      next: section => {
+        this.sectionName.set(section.name);
+        this.resourceId.set(section.resourceId);
+        this.resourceName.set(section.resourceName);
+      },
+      error: err => {
+        console.error('Error loading section:', err);
       }
     });
   }

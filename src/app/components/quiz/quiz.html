@@ -1,22 +1,6 @@
 
 <div class="page">
 
-  <div class="breadcrumb">
-    <span>Resources</span>
-    <span>/</span>
-    <span>Review</span>
-  </div>
-
-  <header class="page-header">
-    <div>
-      <div class="eyebrow">SPACED REPETITION</div>
-      <h1>Daily review</h1>
-      <p class="subtitle">
-        Test your knowledge and reinforce what you've learned.
-      </p>
-    </div>
-  </header>
-
   @if (error()) {
     <div class="error-message">
       {{ error() }}
@@ -40,7 +24,7 @@
         </div>
 
         <div>
-          <span class="meta-label">CHAPTER</span>
+          <span class="meta-label">SECTION</span>
           <strong>{{ quiz.sectionName }}</strong>
         </div>
       </div>
@@ -113,10 +97,6 @@
         }
 
       </article>
-
-      <p class="review-hint">
-        Take your time. Think about the answer before revealing it.
-      </p>
 
     </div>
 

@@ -7,7 +7,15 @@
 .page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px;
+  padding: 48px 40px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
 }
 
 button {
@@ -29,6 +37,14 @@ button:disabled {
   margin-bottom: 35px;
   color: #9298a6;
   font-size: 12px;
+}
+
+.breadcrumb button {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #6258d9;
+  font-weight: 600;
 }
 
 .breadcrumb span:last-child {
@@ -54,16 +70,16 @@ button:disabled {
 }
 
 h1 {
-  margin: 0;
   font-size: 32px;
   font-weight: 750;
   letter-spacing: -1px;
+  margin: 0;
 }
 
 .subtitle {
-  margin-top: 8px;
   color: #858b99;
   font-size: 14px;
+  margin-top: 8px;
 }
 
 .btn-primary {

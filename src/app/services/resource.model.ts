@@ -42,6 +42,15 @@ export interface Section {
   isEnrolled: boolean;
 }
 
+export interface SectionByIdResponse {
+  id: number;
+  name: string;
+  order: number;
+  resourceId: number;
+  resourceName: string;
+}
+
+
 export interface CreateSectionRequest {
   name: string;
   order: number;
