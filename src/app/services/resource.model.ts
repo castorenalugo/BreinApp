@@ -83,6 +83,7 @@ export interface Question {
   id: number;
   text: string;
   answer: string;
+  location: string;
 }
 
 
@@ -90,9 +91,11 @@ export interface CreateQuestionRequest {
   sectionId: number;
   text: string;
   answer: string;
+  location: string;
 }
 
 export interface UpdateQuestionRequest {
   text: string;
   answer: string;
+  location: string;
 }

@@ -136,17 +136,11 @@
 
         <div>
 
-          <div class="eyebrow">
-            {{ editingQuestion() ? 'EDIT QUESTION' : 'NEW QUESTION' }}
-          </div>
 
           <h2>
             {{ editingQuestion() ? 'Edit question' : 'Add a question' }}
           </h2>
 
-          <p>
-            Add the question and its correct answer.
-          </p>
 
         </div>
 
@@ -212,6 +206,33 @@
 
             <small class="field-error">
               Answer is required.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Location -->
+        <div class="form-field">
+
+          <label for="questionLocation">
+            Location
+          </label>
+
+          <textarea
+            id="questionLocation"
+            formControlName="location"
+            placeholder="Write the location..."
+            rows="1">
+          </textarea>
+
+          @if (
+            form.controls.location.touched &&
+            form.controls.location.invalid
+          ) {
+
+            <small class="field-error">
+              Location is required.
             </small>
 
           }

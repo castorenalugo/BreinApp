@@ -59,7 +59,7 @@ export class QuizComponent implements OnInit {
     this.completed.set(false);
 
   
-    this.service.getDue("centos").subscribe({
+    this.service.getDue("centos2").subscribe({
       next: quizzes => {
         this.currentQuiz.set(quizzes.length > 0 ? quizzes[0] : null);
         this.completed.set(quizzes.length === 0);

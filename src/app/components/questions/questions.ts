@@ -8,15 +8,9 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SectionService } from '../../services/section.service';
-import { CreateQuestionRequest, UpdateQuestionRequest } from '../../services/resource.model';
+import { CreateQuestionRequest, Question, UpdateQuestionRequest } from '../../services/resource.model';
 import { QuestionService } from '../../services/question.service';
 import { ResourceService } from '../../services/resource.service';
-
-interface Question {
-  id: number;
-  text: string;
-  answer: string;
-}
 
 @Component({
   selector: 'app-resource-questions',
@@ -55,7 +49,8 @@ export class QuestionsComponent implements OnInit {
 
   form = this.fb.group({
     text: ['', Validators.required],
-    answer: ['', Validators.required]
+    answer: ['', Validators.required],
+    location: ['', Validators.required]
   });
 
   private route = inject(ActivatedRoute);
@@ -113,7 +108,8 @@ export class QuestionsComponent implements OnInit {
 
     this.form.reset({
       text: '',
-      answer: ''
+      answer: '',
+      location: ''
     });
 
     this.modalOpen.set(true);
@@ -124,7 +120,8 @@ export class QuestionsComponent implements OnInit {
 
     this.form.reset({
       text: question.text,
-      answer: question.answer
+      answer: question.answer,
+      location: question.location
     });
 
     this.modalOpen.set(true);
@@ -147,6 +144,7 @@ export class QuestionsComponent implements OnInit {
 
     const text = this.form.controls.text.value!;
     const answer = this.form.controls.answer.value!;
+    const location = this.form.controls.location.value!;
 
     this.saving.set(true);
     this.error.set(null);
@@ -154,7 +152,8 @@ export class QuestionsComponent implements OnInit {
     if (question) {
       var updateReq : UpdateQuestionRequest = {
         text: text,
-        answer: answer
+        answer: answer,
+        location: location
       };
       // Update existing question
       this.questionService.update(question.id, updateReq).subscribe({
@@ -166,7 +165,8 @@ export class QuestionsComponent implements OnInit {
       var createReq : CreateQuestionRequest = {
         sectionId: this.sectionId(),
         text: text,
-        answer: answer
+        answer: answer,
+        location: location
       };
       // Create new question
       this.questionService.create(createReq).subscribe({
